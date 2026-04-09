@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Sign Up — getUpdated</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+
+<body class="auth-body">
+  <div class="auth-page">
+    
+    <div class="auth-card">
+      <a href="{% url 'landing' %}" class="auth-logo">get<span>Updated</span></a>
+      <h2>Create Account</h2>
+      <p class="auth-sub">Join thousands of readers staying informed.</p>
+
+      {% if messages %}
+        {% for m in messages %}<div class="flash flash-error" style="margin-bottom:12px;">{{ m }}</div>{% endfor %}
+      {% endif %}
+
+      <form method="POST" class="auth-form">
+        {% csrf_token %}
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" name="first_name" class="form-inp" placeholder="John">
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" name="last_name" class="form-inp" placeholder="Doe">
+          </div>
+        </div>
+
+
+        <div class="form-group">
+          <label>Username *</label>
+          <input type="text" name="username" class="form-inp" placeholder="johndoe" required autofocus>
+          {% if form.username.errors %}<span class="ferr">{{ form.username.errors.0 }}</span>{% endif %}
+        </div>
+
+
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" name="email" class="form-inp" placeholder="john@example.com" required>
+        </div>
+
+
+        <div class="form-group">
+          <label>Password *</label>
+          <input type="password" name="password1" class="form-inp" placeholder="Min. 8 characters" required>
+          {% if form.password1.errors %}<span class="ferr">{{ form.password1.errors.0 }}</span>{% endif %}
+        </div>
+
+
+        <div class="form-group">
+          <label>Confirm Password *</label>
+          <input type="password" name="password2" class="form-inp" placeholder="Repeat password" required>
+          {% if form.password2.errors %}<span class="ferr">{{ form.password2.errors.0 }}</span>{% endif %}
+        </div>
+
+        <button type="submit" class="auth-submit-btn">Create Account</button>
+      </form>
+
+      <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Login</a></p>
+    </div>
+  </div>
+
+</body>
+</html>

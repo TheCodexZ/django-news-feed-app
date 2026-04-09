@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block title %}Feed — getUpdated{% endblock %}
+
+{% block content %}
+<div class="feed-wrap">
+
+  <!-- Search heading -->
+  {% if search_query %}
+    <div class="feed-heading">
+      <h2>Results for "<em>{{ search_query }}</em>"</h2>
+      <a href="{% url 'feed' %}" class="clear-btn">✕ Clear</a>
+    </div>
+  {% elif category_filter %}
+    <div class="feed-heading">
+      <h2>
+        {% for cat in all_categories %}
+          {% if cat.slug == category_filter %}{{ cat.icon }} {{ cat.name }}{% endif %}
+        {% endfor %}
+      </h2>
+    </div>
+  {% endif %}
+
+  <!-- No API key banner -->
+  {% if not request.user.is_staff %}
+    {# staff can see this; others see it silently #}
+  {% endif %}
+
+  {% if page_obj.object_list %}
+
+    <!-- ══ NEWS GRID ══ -->
+    <div class="news-grid">
+      {% for article in page_obj %}
+        <article class="news-card">
+
+          <!-- Image -->
+          <a href="{% url 'article_detail' article.slug %}" class="card-img-link" tabindex="-1">
+            {% if article.get_image %}
+              <img
+                src="{{ article.get_image }}"
+                alt="{{ article.title }}"
+                class="card-img"
+                loading="lazy"
+                onerror="this.parentElement.innerHTML='<div class=&quot;card-img-ph&quot;>📰</div>'"
+              >
+            {% else %}
+              <div class="card-img-ph">{{ article.category.icon|default:'📰' }}</div>
+            {% endif %}
+
+            {% if article.category %}
+              <span class="card-badge">{{ article.category.icon }} {{ article.category.name }}</span>
+            {% endif %}
+          </a>
+
+          <!-- Body -->
+          <div class="card-body">
+            <div class="card-meta">
+              <span>{{ article.published_at|date:"M j, Y" }}</span>
+              {% if article.source %}<span class="meta-sep">·</span><span>{{ article.source }}</span>{% endif %}
+            </div>
+
+            <h3 class="card-title">
+              <a href="{% url 'article_detail' article.slug %}">{{ article.title }}</a>
+            </h3>
+
+            <p class="card-desc">{{ article.description|truncatewords:25 }}</p>
+
+            <a href="{% url 'article_detail' article.slug %}" class="read-more-btn">
+              Read More <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <!-- Actions: Like / Comment / Share -->
+          <div class="card-actions">
+
+            <!-- Like -->
+            <button
+              class="act-btn like-btn {% if article.id in liked_ids %}liked{% endif %}"
+              data-id="{{ article.id }}"
+              data-auth="{% if user.is_authenticated %}yes{% else %}no{% endif %}"
+              aria-label="Like"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24"
+                   fill="{% if article.id in liked_ids %}currentColor{% else %}none{% endif %}"
+                   stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              </svg>
+              <span class="like-count">{{ article.like_count }}</span>
+            </button>
+
+            <!-- Comment -->
+            <button
+              class="act-btn comment-btn"
+              data-id="{{ article.id }}"
+              data-auth="{% if user.is_authenticated %}yes{% else %}no{% endif %}"
+              data-url="{% url 'article_detail' article.slug %}#comments"
+              aria-label="Comment"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span>{{ article.comment_count }}</span>
+            </button>
+
+            <!-- Share -->
+            <button
+              class="act-btn share-btn"
+              data-url="{{ request.scheme }}://{{ request.get_host }}{% url 'article_detail' article.slug %}"
+              aria-label="Share"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                <line x1="15.41" y1="6.51"  x2="8.59"  y2="10.49"/>
+              </svg>
+              Share
+            </button>
+
+          </div><!-- /card-actions -->
+        </article>
+      {% endfor %}
+    </div>
+
+    <!-- ══ PAGINATION ══ -->
+    {% if page_obj.has_other_pages %}
+      <nav class="pagination" aria-label="Pagination">
+        {% if page_obj.has_previous %}
+          <a class="pg-btn"
+             href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if category_filter %}category={{ category_filter }}&{% endif %}page={{ page_obj.previous_page_number }}">
+            ← Prev
+          </a>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+            <span class="pg-btn pg-active">{{ num }}</span>
+          {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+            <a class="pg-btn"
+               href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if category_filter %}category={{ category_filter }}&{% endif %}page={{ num }}">
+              {{ num }}
+            </a>
+          {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+          <a class="pg-btn"
+             href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if category_filter %}category={{ category_filter }}&{% endif %}page={{ page_obj.next_page_number }}">
+            Next →
+          </a>
+        {% endif %}
+      </nav>
+    {% endif %}
+
+  {% else %}
+    <!-- Empty state -->
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <h3>No news found</h3>
+      {% if search_query %}
+        <p>No results for "<strong>{{ search_query }}</strong>". Try a different search.</p>
+      {% else %}
+        <p>No articles yet. Run <code>python manage.py seed_data</code> or add articles via the admin panel.</p>
+      {% endif %}
+      <a href="{% url 'feed' %}" class="btn-solid-sm" style="margin-top:16px;">View All News</a>
+    </div>
+  {% endif %}
+
+</div><!-- /feed-wrap -->
+{% endblock %}

@@ -1,0 +1,124 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}getUpdated{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% block navbar %}
+<nav class="navbar" id="mainNav">
+  <div class="nav-inner">
+
+    <a href="{% url 'feed' %}" class="nav-logo">get<span>Updated</span></a>
+
+    <div class="nav-search">
+      <form action="{% url 'feed' %}" method="GET" class="search-form">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" name="q" class="search-inp" placeholder="Search news…" value="{{ request.GET.q|default:'' }}">
+      </form>
+    </div>
+
+    <div class="nav-right">
+      <a href="{% url 'settings' %}" class="nav-icon-btn" title="Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </a>
+
+      {% if user.is_authenticated %}
+        <a href="{% url 'settings' %}" class="avatar-btn" title="{{ user.username }}">
+          {% if user.profile.get_avatar %}
+            <img src="{{ user.profile.get_avatar }}" alt="avatar">
+          {% else %}
+            <span>{{ user.username|first|upper }}</span>
+          {% endif %}
+        </a>
+        <a href="{% url 'logout' %}" class="btn-outline-sm">Logout</a>
+      {% else %}
+        <a href="{% url 'login' %}"  class="btn-outline-sm">Login</a>
+        <a href="{% url 'signup' %}" class="btn-solid-sm">Sign Up</a>
+      {% endif %}
+
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile drawer -->
+  <div class="mobile-drawer" id="mobileDrawer">
+    <form action="{% url 'feed' %}" method="GET" class="mob-search">
+      <input type="text" name="q" placeholder="Search…" value="{{ request.GET.q|default:'' }}">
+      <button type="submit">Go</button>
+    </form>
+    <div class="mob-cats">
+      {% for cat in all_categories %}
+        <a href="{% url 'feed' %}?category={{ cat.slug }}" class="mob-cat">{{ cat.icon }} {{ cat.name }}</a>
+      {% endfor %}
+    </div>
+    {% if not user.is_authenticated %}
+      <div class="mob-auth">
+        <a href="{% url 'login' %}"  class="btn-outline-sm">Login</a>
+        <a href="{% url 'signup' %}" class="btn-solid-sm">Sign Up</a>
+      </div>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- Category strip -->
+<div class="cat-strip">
+  <div class="cat-strip-inner">
+    <a href="{% url 'feed' %}" class="cs-item {% if not request.GET.category and not request.GET.q %}cs-active{% endif %}">All</a>
+    {% for cat in all_categories %}
+      <a href="{% url 'feed' %}?category={{ cat.slug }}"
+         class="cs-item {% if request.GET.category == cat.slug %}cs-active{% endif %}">
+        {{ cat.icon }} {{ cat.name }}
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+<!-- Flash messages -->
+{% if messages %}
+  <div class="flash-wrap">
+    {% for m in messages %}
+      <div class="flash flash-{{ m.tags }}">{{ m }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<!-- Login-required modal -->
+<div class="modal-bg" id="loginModal">
+  <div class="modal-box">
+    <button class="modal-x" id="modalClose">✕</button>
+    <div class="modal-emoji">🔐</div>
+    <h3>Login Required</h3>
+    <p>Please login to interact with news.</p>
+    <div class="modal-btns">
+      <a href="{% url 'login' %}"  class="btn-solid-sm">Login</a>
+      <a href="{% url 'signup' %}" class="btn-outline-sm">Sign Up</a>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span class="f-logo">get<strong>Updated</strong></span>
+    <span class="f-copy">© 2025 getUpdated · Stay informed.</span>
+  </div>
+</footer>
+
+<div class="share-toast" id="shareToast">🔗 Link copied!</div>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

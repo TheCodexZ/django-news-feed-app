@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>getUpdated — Stay Informed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="land-body">
+
+  <!-- ── Minimal nav ── -->
+  <nav class="land-nav">
+    <div class="nav-logo-only">get<span>Updated</span></div>
+    <div class="land-nav-links">
+      <a href="{% url 'login' %}"  class="btn-outline-sm">Login</a>
+      <a href="{% url 'signup' %}" class="btn-solid-sm">Sign Up</a>
+    </div>
+  </nav>
+
+  <!-- ── Decorative background (position:fixed so it never pushes content) ── -->
+  <div class="land-bg" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+    <div class="grid-mesh"></div>
+  </div>
+
+  <!-- ── Hero ── -->
+  <section class="land-hero">
+    <div class="hero-badge">✦ Your Daily News Companion</div>
+
+    <h1 class="hero-h1">
+      Welcome to<br>
+      <em class="hero-brand">getUpdated</em>
+    </h1>
+
+    <p class="hero-sub">
+      Curated news across technology, business, sports &amp; more —<br class="hide-sm">
+      personalised for what matters to <em>you</em>.
+    </p>
+
+    <a href="{% url 'category_select' %}" class="hero-cta">
+      Get Started
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </a>
+
+    <div class="hero-stats">
+      <div class="hs"><strong>7</strong><span>Categories</span></div>
+      <div class="hs-div"></div>
+      <div class="hs"><strong>Live</strong><span>Updates</span></div>
+      <div class="hs-div"></div>
+      <div class="hs"><strong>Free</strong><span>Forever</span></div>
+    </div>
+  </section>
+
+  <!-- ── Preview cards (BELOW hero in normal document flow, NOT overlapping) ── -->
+  <section class="land-preview">
+    <div class="prev-label">Trending right now</div>
+    <div class="prev-cards">
+      <div class="prev-card" style="--delay:0s">
+        <div class="pc-cat">💻 Technology</div>
+        <div class="pc-title">AI Models Are Reshaping Software Development</div>
+        <div class="pc-src">Tech Insider</div>
+      </div>
+      <div class="prev-card" style="--delay:.1s">
+        <div class="pc-cat">🔬 Science</div>
+        <div class="pc-title">Webb Telescope Reveals Earliest Galaxy Clusters</div>
+        <div class="pc-src">NASA</div>
+      </div>
+      <div class="prev-card" style="--delay:.2s">
+        <div class="pc-cat">📈 Business</div>
+        <div class="pc-title">Global Markets Surge as Inflation Hits Two-Year Low</div>
+        <div class="pc-src">Financial Times</div>
+      </div>
+    </div>
+  </section>
+
+  <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% block title %}{{ article.title }} — getUpdated{% endblock %}
+
+{% block content %}
+<div class="detail-wrap">
+  <div class="detail-inner">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="{% url 'feed' %}">Feed</a>
+      {% if article.category %} / <a href="{% url 'feed' %}?category={{ article.category.slug }}">{{ article.category.name }}</a>{% endif %}
+      / <span>{{ article.title|truncatewords:5 }}</span>
+    </div>
+
+    {% if article.category %}
+      <div class="art-cat-pill">{{ article.category.icon }} {{ article.category.name }}</div>
+    {% endif %}
+
+    <h1 class="art-title">{{ article.title }}</h1>
+
+    <div class="art-meta">
+      <span>{{ article.published_at|date:"F j, Y" }}</span>
+      {% if article.source %}<span class="meta-sep">·</span><span>{{ article.source }}</span>{% endif %}
+    </div>
+
+    <!-- Hero image -->
+    {% if article.get_image %}
+      <img src="{{ article.get_image }}" alt="{{ article.title }}" class="art-hero-img"
+           onerror="this.style.display='none'">
+    {% endif %}
+
+    <!-- Action bar -->
+    <div class="art-actions" id="comments">
+      <button class="act-btn like-btn {% if is_liked %}liked{% endif %}"
+              data-id="{{ article.id }}"
+              data-auth="{% if user.is_authenticated %}yes{% else %}no{% endif %}">
+        <svg width="17" height="17" viewBox="0 0 24 24"
+             fill="{% if is_liked %}currentColor{% else %}none{% endif %}"
+             stroke="currentColor" stroke-width="2">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+        <span class="like-count">{{ article.like_count }}</span> Likes
+      </button>
+
+      <button class="act-btn share-btn" data-url="{{ request.build_absolute_uri }}">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+          <line x1="15.41" y1="6.51"  x2="8.59"  y2="10.49"/>
+        </svg>
+        Share
+      </button>
+
+      {% if article.source_url %}
+        <a href="{{ article.source_url }}" target="_blank" rel="noopener noreferrer" class="act-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/>
+            <line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+          Original Source
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Content -->
+    <div class="art-desc">{{ article.description }}</div>
+    {% if article.content %}
+      <div class="art-content">{{ article.content|linebreaks }}</div>
+    {% endif %}
+
+    <!-- Comments -->
+    <div class="comments-section" id="comments-section">
+      <h3 class="comments-h">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        Comments (<span id="cmtCount">{{ article.comment_count }}</span>)
+      </h3>
+
+      {% if user.is_authenticated %}
+        <form class="cmt-form" data-article-id="{{ article.id }}">
+          {% csrf_token %}
+          <div class="cmt-row">
+            <div class="cmt-av">{{ user.username|first|upper }}</div>
+            <textarea name="text" placeholder="Share your thoughts…" class="cmt-input" rows="2" required></textarea>
+          </div>
+          <button type="submit" class="cmt-submit">Post Comment</button>
+        </form>
+      {% else %}
+        <div class="cmt-login-prompt">
+          <p><a href="{% url 'login' %}">Login</a> or <a href="{% url 'signup' %}">Sign Up</a> to join the discussion.</p>
+        </div>
+      {% endif %}
+
+      <div class="cmt-list" id="cmtList">
+        {% for cmt in comments %}
+          <div class="cmt-item">
+            <div class="cmt-av">{{ cmt.user.username|first|upper }}</div>
+            <div class="cmt-body">
+              <div class="cmt-header">
+                <strong>{{ cmt.user.username }}</strong>
+                <span class="cmt-date">{{ cmt.created_at|date:"M j, Y" }}</span>
+              </div>
+              <p class="cmt-text">{{ cmt.text }}</p>
+            </div>
+          </div>
+        {% empty %}
+          <p class="no-cmts" id="noCmts">No comments yet. Be the first!</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Related -->
+    {% if related %}
+      <div class="related-sec">
+        <h3 class="related-h">Related Articles</h3>
+        <div class="related-grid">
+          {% for r in related %}
+            <a href="{% url 'article_detail' r.slug %}" class="related-card">
+              {% if r.get_image %}
+                <img src="{{ r.get_image }}" alt="{{ r.title }}" onerror="this.style.display='none'">
+              {% else %}
+                <div class="related-ph">{{ r.category.icon|default:'📰' }}</div>
+              {% endif %}
+              <p>{{ r.title|truncatewords:10 }}</p>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+  </div><!-- /detail-inner -->
+</div><!-- /detail-wrap -->
+
+<div class="share-toast" id="shareToast">🔗 Link copied!</div>
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+  document.querySelector('.cmt-form')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const id   = this.dataset.articleId;
+    const text = this.querySelector('textarea').value.trim();
+
+    if (!text) return;
+    const fd = new FormData();
+    fd.append('text', text);
+    fd.append('csrfmiddlewaretoken', this.querySelector('[name=csrfmiddlewaretoken]').value);
+
+    const res = await fetch(`/comment/${id}/`, { method: 'POST', body: fd });
+    if (!res.ok) return;
+    const d = await res.json();
+
+    document.getElementById('noCmts')?.remove();
+    const list = document.getElementById('cmtList');
+    const div  = document.createElement('div');
+    div.className = 'cmt-item new-cmt';
+
+    div.innerHTML = `
+      <div class="cmt-av">${d.username[0].toUpperCase()}</div>
+      <div class="cmt-body">
+        <div class="cmt-header"><strong>${d.username}</strong><span class="cmt-date">${d.created_at}</span></div>
+        <p class="cmt-text">${d.text}</p>
+      </div>`;
+      
+    list.prepend(div);
+    this.querySelector('textarea').value = '';
+    document.getElementById('cmtCount').textContent = d.count;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}Settings — getUpdated{% endblock %}
+
+{% block content %}
+<div class="settings-wrap">
+  <div class="settings-inner">
+
+    <div class="settings-hdr">
+      <h1>Account Settings</h1>
+      <p>Manage your profile and news preferences.</p>
+    </div>
+
+    {% if messages %}
+      {% for m in messages %}
+        <div class="flash flash-{{ m.tags }}" style="margin-bottom:16px;">{{ m }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" class="settings-form">
+      {% csrf_token %}
+
+      <!-- Profile section -->
+      <div class="s-section">
+        <h3 class="s-sec-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          Profile
+        </h3>
+
+        <div class="avatar-row">
+          <div class="avatar-preview" id="avatarPreviewWrap">
+            {% if profile.get_avatar %}
+              <img src="{{ profile.get_avatar }}" id="avatarImg" class="s-avatar">
+            {% else %}
+              <div class="s-avatar-ph" id="avatarPh">{{ request.user.username|first|upper }}</div>
+            {% endif %}
+          </div>
+          <div class="avatar-upload-info">
+            <label for="id_avatar" class="btn-upload-label">Choose Photo</label>
+            <input type="file" name="avatar" id="id_avatar" accept="image/*" class="sr-only">
+            <p class="upload-hint">JPG or PNG, max 5 MB</p>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" name="first_name" class="form-inp" value="{{ form.first_name.value|default:'' }}" placeholder="First name">
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" name="last_name" class="form-inp" value="{{ form.last_name.value|default:'' }}" placeholder="Last name">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" class="form-inp" value="{{ form.email.value|default:'' }}" placeholder="your@email.com">
+        </div>
+
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" class="form-inp form-inp-disabled" value="{{ request.user.username }}" disabled>
+          <span class="fhint">Username cannot be changed.</span>
+        </div>
+
+        <div class="form-group">
+          <label>Bio</label>
+          <textarea name="bio" class="form-inp" rows="3" placeholder="Tell us about yourself…">{{ form.bio.value|default:'' }}</textarea>
+        </div>
+      </div>
+
+      <!-- News preferences -->
+      <div class="s-section">
+        <h3 class="s-sec-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h7"/>
+          </svg>
+          News Preferences
+        </h3>
+        <p class="s-sub">Select the categories you want to appear in your feed.</p>
+
+        <div class="pref-grid">
+          {% for cat in form.preferred_categories.field.queryset %}
+            <label class="pref-item">
+              <input type="checkbox" name="preferred_categories" value="{{ cat.id }}"
+                {% if cat in form.instance.preferred_categories.all %}checked{% endif %}>
+              <span class="pref-label">
+                <span class="pref-icon">{{ cat.icon }}</span>{{ cat.name }}
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="s-actions">
+        <button type="submit" class="btn-save">Save Changes</button>
+        <a href="{% url 'feed' %}" class="btn-cancel-link">Cancel</a>
+      </div>
+    </form>
+
+    <!-- Danger zone -->
+    <div class="s-section s-danger">
+      <h3 class="s-sec-title s-danger-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        Account
+      </h3>
+      <a href="{% url 'logout' %}" class="btn-logout-danger">Logout from getUpdated</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+
+
+<script>
+document.getElementById('id_avatar')?.addEventListener('change', function () {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const wrap = document.getElementById('avatarPreviewWrap');
+    wrap.innerHTML = `<img src="${e.target.result}" id="avatarImg" class="s-avatar">`;
+  };
+  reader.readAsDataURL(file);
+});
+</script>
+{% endblock %}
